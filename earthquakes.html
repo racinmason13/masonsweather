@@ -72,7 +72,7 @@
                             <th scope="col">Epicenter Near</th>
                             <th scope="col" aria-sort="none"><button class="earthquake-sort" type="button" data-sort="magnitude">Magnitude</button></th>
                             <th scope="col" aria-sort="none"><button class="earthquake-sort" type="button" data-sort="distance">Distance to Epicenter</button></th>
-                            <th scope="col" aria-sort="descending"><button class="earthquake-sort" type="button" data-sort="time">Time (UTC)</button></th>
+                            <th scope="col" aria-sort="descending"><button class="earthquake-sort" type="button" data-sort="time">Time (UTC / Local)</button></th>
                             <th scope="col">Link</th>
                         </tr>
                     </thead>
@@ -81,7 +81,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="earthquake-distance-note">Distance is measured from the nearer of two reference points: Redondo Beach, California, and Kingman, Arizona. Event times are shown in Coordinated Universal Time (UTC).</p>
+            <p class="earthquake-distance-note">Distance is measured from the nearer of two reference points: Redondo Beach, California, and Kingman, Arizona. Event times are shown in Coordinated Universal Time (UTC) and your device's local time.</p>
         </section>
 
         <p class="earthquake-attribution">
@@ -151,7 +151,8 @@
         }
 
         function formatEventTime(event) {
-            return new Intl.DateTimeFormat('en-US', {
+            const date = new Date(event.time);
+            const utc = new Intl.DateTimeFormat('en-US', {
                 timeZone: 'UTC',
                 month: 'short',
                 day: 'numeric',
@@ -159,7 +160,16 @@
                 hour: 'numeric',
                 minute: '2-digit',
                 timeZoneName: 'short'
-            }).format(new Date(event.time));
+            }).format(date);
+            const local = new Intl.DateTimeFormat('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                timeZoneName: 'short'
+            }).format(date);
+            return { utc, local };
         }
 
         function createEventRow(event) {
@@ -177,7 +187,15 @@
             distanceCell.textContent = `${Math.round(event.distance)} mi (${event.nearestSite})`;
 
             const timeCell = document.createElement('td');
-            timeCell.textContent = formatEventTime(event);
+            timeCell.className = 'earthquake-time';
+            const utcTime = document.createElement('span');
+            utcTime.className = 'earthquake-time-utc';
+            const localTime = document.createElement('span');
+            localTime.className = 'earthquake-time-local';
+            const formattedTime = formatEventTime(event);
+            utcTime.textContent = formattedTime.utc;
+            localTime.textContent = formattedTime.local;
+            timeCell.append(utcTime, localTime);
 
             const linkCell = document.createElement('td');
             const detailLink = document.createElement('a');
@@ -227,7 +245,8 @@
                 const place = document.createElement('strong');
                 place.textContent = event.place;
                 const details = document.createElement('div');
-                details.textContent = `Magnitude ${event.magnitude.toFixed(1)} · ${formatEventTime(event)}`;
+                const formattedTime = formatEventTime(event);
+                details.textContent = `Magnitude ${event.magnitude.toFixed(1)} · UTC: ${formattedTime.utc} · Local: ${formattedTime.local}`;
                 popup.append(place, details);
                 marker.bindPopup(popup);
                 earthquakeLayer.addLayer(marker);

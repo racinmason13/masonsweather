@@ -455,6 +455,22 @@ body.site-home {
     font-weight: 600;
 }
 
+.earthquake-time {
+    min-width: 180px;
+}
+
+.earthquake-time-utc,
+.earthquake-time-local {
+    display: block;
+    white-space: nowrap;
+}
+
+.earthquake-time-local {
+    margin-top: 3px;
+    color: #71818a;
+    font-size: 0.78rem;
+}
+
 .earthquake-sort {
     padding: 0;
     border: 0;
@@ -2023,6 +2039,10 @@ html[data-theme="dark"] .earthquake-table th {
 
 html[data-theme="dark"] .earthquake-table td {
     border-color: #2b3c46;
+}
+
+html[data-theme="dark"] .earthquake-time-local {
+    color: #a2b1ba;
 }
 
 html[data-theme="dark"] .earthquake-empty {
