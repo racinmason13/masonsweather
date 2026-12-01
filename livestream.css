@@ -308,3 +308,24 @@ html[data-theme="light"] .radar-status { color: #536877; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+.seismic-video-panel .video-frame {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;          /* Critical so the flex item doesn't blow out grid-row 3 */
+    width: 100%;
+    margin-top: 8px;
+    overflow: hidden;       /* Crops out the black sidebars */
+    background: #000;
+}
+
+.seismic-video-panel #seismic-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 225%;            /* Zooms horizontally to push black bars outside the frame */
+    height: 225%;           /* Scales height equally so the waveforms don't stretch */
+    max-width: none;        /* Overrides any global iframe max-width: 100% rules */
+    max-height: none;
+    transform: translate(-50%, -50%);
+    border: 0;
+}
