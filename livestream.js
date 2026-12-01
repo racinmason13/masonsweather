@@ -171,7 +171,7 @@
             setText('pws-dewpoint', formatNumber(imperial.dewpt));
             setText('pws-solar', formatNumber(obs.solarRadiation));
             setText('pws-uv', formatNumber(obs.uv, 1));
-            setStatus('pws-status', `LAST RECEIVED ${obs.obsTimeLocal || 'TIME UNAVAILABLE'} · AUTO-REFRESH 120 SEC`, 'success');
+            setStatus('pws-status', `LAST RECEIVED ${obs.obsTimeLocal || 'TIME UNAVAILABLE'} · AUTO-REFRESH 60 SEC`, 'success');
         } catch (error) {
             console.error('Unable to refresh the South Bay personal station:', error);
             setStatus('pws-status', `${error.message} · Retaining last good reading when available.`, 'error');
@@ -403,7 +403,7 @@
         updateClock();
         window.setInterval(updateClock, 1000);
         refreshAll();
-        window.setInterval(loadStation, 120000);
+        window.setInterval(loadStation, 60000);
         window.setInterval(loadSeismic, 60000);
     }
 
