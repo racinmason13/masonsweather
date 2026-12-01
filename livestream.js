@@ -11,6 +11,14 @@
     let quakeMap = null;
     let quakeLayer = null;
     let radiusLayer = null;
+    let radarMap = null;
+    let radarLayer = null;
+    let radarVisibleLayer = null;
+    let radarPendingLayer = null;
+    let radarFrames = [];
+    let radarFrameIndex = 0;
+    let radarPlaying = true;
+    let radarRefreshError = '';
     let seismicRequestId = 0;
 
     function byId(id) {
@@ -40,6 +48,7 @@
         button.setAttribute('aria-label', `Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`);
         button.setAttribute('aria-pressed', String(mode === 'light'));
         if (quakeMap) window.setTimeout(() => quakeMap.invalidateSize(), 0);
+        if (radarMap) window.setTimeout(() => radarMap.invalidateSize(), 0);
         if (save) {
             try {
                 localStorage.setItem(themeKey, mode);
@@ -258,6 +267,90 @@
         });
     }
 
+    function initializeRadarMap() {
+        const mapNode = byId('radar-map');
+        if (!window.L) {
+            setStatus('radar-status', 'Interactive radar map unavailable because Leaflet did not load.', 'error');
+            return false;
+        }
+
+        const leaflet = window.L;
+        radarMap = leaflet.map(mapNode).setView([southBay.lat, southBay.lon], 6);
+        leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 12,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(radarMap);
+        radarLayer = leaflet.layerGroup().addTo(radarMap);
+        leaflet.circleMarker([southBay.lat, southBay.lon], {
+            radius: 5,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: '#ff8a24',
+            fillOpacity: 1
+        }).bindTooltip('South Bay station reference').addTo(radarMap);
+        window.setTimeout(() => radarMap.invalidateSize(), 150);
+        window.addEventListener('resize', () => radarMap.invalidateSize());
+        return true;
+    }
+
+    function showRadarFrame() {
+        if (!radarMap || !radarLayer || !radarFrames.length) return;
+        const frame = radarFrames[radarFrameIndex];
+        const tileLayer = window.L.tileLayer(`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/${frame.path}/{z}/{x}/{y}.png`, {
+            className: 'radar-frame',
+            maxZoom: 12,
+            opacity: 1,
+            attribution: 'Radar &copy; <a href="https://mesonet.agron.iastate.edu/">Iowa Environmental Mesonet</a> / NOAA NWS'
+        });
+        if (radarPendingLayer) radarLayer.removeLayer(radarPendingLayer);
+        radarPendingLayer = tileLayer;
+tileLayer.once('load', () => {
+  if (radarPendingLayer !== tileLayer) return;
+  const previousLayer = radarVisibleLayer;
+  radarPendingLayer = null;
+  radarVisibleLayer = tileLayer;
+  radarRefreshError = '';
+
+  const tileContainer = tileLayer.getContainer();
+  if (tileContainer) tileContainer.style.opacity = '0.78';
+
+  if (previousLayer) {
+    radarLayer.removeLayer(previousLayer);
+  }
+});
+
+        tileLayer.on('tileerror', () => {
+            if (radarPendingLayer !== tileLayer) return;
+            radarRefreshError = 'Radar tiles could not be loaded.';
+            setStatus('radar-status', `NEXRAD · ${radarRefreshError}`, 'error');
+        });
+        radarLayer.addLayer(tileLayer);
+        const tileContainer = tileLayer.getContainer();
+        if (tileContainer) tileContainer.style.opacity = '0';
+        const time = formatClock(new Date(frame.time * 1000), 'UTC');
+        const updateError = radarRefreshError ? ` · UPDATE FAILED: ${radarRefreshError}` : '';
+        setStatus('radar-status', `NEXRAD ${time} UTC · ${radarPlaying ? 'LOOPING' : 'PAUSED'} · AUTO-REFRESH 5 MIN${updateError}`, radarRefreshError ? 'error' : 'success');
+    }
+
+    function refreshRadar() {
+        const frameInterval = 5 * 60 * 1000;
+        const latestFrame = Math.floor(Date.now() / frameInterval) * frameInterval - frameInterval;
+        radarFrames = Array.from({ length: 12 }, (_, index) => {
+            const time = latestFrame - (11 - index) * frameInterval;
+            const timestamp = new Date(time).toISOString().replace(/\D/g, '').slice(0, 12);
+            return { time: time / 1000, path: `ridge::USCOMP-N0Q-${timestamp}` };
+        });
+        radarFrameIndex = 0;
+        radarRefreshError = '';
+        showRadarFrame();
+    }
+
+    function advanceRadarFrame() {
+        if (!radarPlaying || !radarFrames.length) return;
+        radarFrameIndex = (radarFrameIndex + 1) % radarFrames.length;
+        showRadarFrame();
+    }
+
     function addCell(row, text, className) {
         const cell = document.createElement('td');
         if (className) cell.className = className;
@@ -366,7 +459,9 @@
     }
 
     async function refreshAll() {
-        await Promise.all([loadStation(), loadSeismic()]);
+        const refreshes = [loadStation(), loadSeismic()];
+        if (radarMap) refreshes.push(refreshRadar());
+        await Promise.all(refreshes);
     }
 
     function configureSeismicVideo() {
@@ -399,12 +494,26 @@
         byId('quake-radius').addEventListener('change', loadSeismic);
         byId('quake-min-magnitude').addEventListener('change', loadSeismic);
         initializeQuakeMap();
+        const radarAvailable = initializeRadarMap();
+        byId('radar-toggle').addEventListener('click', event => {
+            radarPlaying = !radarPlaying;
+            event.currentTarget.textContent = radarPlaying ? 'PAUSE LOOP' : 'RESUME LOOP';
+            event.currentTarget.setAttribute('aria-pressed', String(radarPlaying));
+            if (radarPlaying) showRadarFrame();
+            else if (radarFrames.length) showRadarFrame();
+            else setStatus('radar-status', `RADAR LOOP PAUSED · ${radarRefreshError || 'AUTO-REFRESH 5 MIN'}`, radarRefreshError ? 'error' : 'success');
+        });
         configureSeismicVideo();
         updateClock();
         window.setInterval(updateClock, 1000);
         refreshAll();
         window.setInterval(loadStation, 60000);
         window.setInterval(loadSeismic, 60000);
+        if (radarAvailable) {
+            refreshRadar();
+            window.setInterval(advanceRadarFrame, 1500);
+            window.setInterval(refreshRadar, 5 * 60 * 1000);
+        }
     }
 
     if (document.readyState === 'loading') {

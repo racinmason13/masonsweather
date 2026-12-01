@@ -87,6 +87,18 @@
                 </div>
             </section>
 
+            <section class="panel radar-panel" aria-labelledby="radar-heading">
+                <div class="section-heading map-heading">
+                    <div>
+                        <p class="eyebrow">LIVE PRECIPITATION · SOUTHERN CALIFORNIA</p>
+                        <h2 id="radar-heading">Weather radar</h2>
+                    </div>
+                    <button id="radar-toggle" class="control-button radar-toggle" type="button" aria-pressed="true">PAUSE LOOP</button>
+                </div>
+                <div id="radar-map" class="radar-map" role="application" aria-label="Movable live weather radar map"></div>
+                <p id="radar-status" class="radar-status" role="status" aria-live="polite">Loading live radar frames…</p>
+            </section>
+
             <section class="panel seismic-panel" aria-labelledby="seismic-heading">
                 <div class="section-heading seismic-heading">
                     <div>
