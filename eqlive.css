@@ -110,3 +110,14 @@
     position: static !important;
 }
 
+/* Make Instagram footer callout orange */
+.site-eqlive .screen-footer,
+.site-eqlive .screen-footer a,
+.site-eqlive .screen-footer span {
+    color: #ff8c00 !important; /* Vibrant orange; swap for #f97316 or #ff6b00 if you prefer */
+}
+
+.site-eqlive .screen-footer a:hover {
+    color: #ffa733 !important;
+    text-decoration: underline;
+}
