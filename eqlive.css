@@ -79,17 +79,31 @@
 @media (prefers-reduced-motion: reduce) {
     .site-eqlive .live-status i { animation: none; }
 }
-/* Zoom out seismic video feed so full frame shows */
+
+/* Fix zoomed-in YouTube seismic feed */
+.site-eqlive .seismic-video-panel {
+    display: flex;
+    flex-direction: column;
+}
+
 .site-eqlive .seismic-video-panel .video-frame {
+    flex: 1 1 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    background: #000;
-}
-
-.site-eqlive .seismic-video-panel video {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    background: #000;
+    overflow: hidden;
+    aspect-ratio: auto;
+}
+
+.site-eqlive .seismic-video-panel #seismic-video {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    transform: none !important;
+    position: static !important;
 }
