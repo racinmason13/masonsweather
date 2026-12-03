@@ -80,7 +80,7 @@
     .site-eqlive .live-status i { animation: none; }
 }
 
-/* Fix zoomed-in YouTube seismic feed */
+/* Zoom in just enough to fill the panel width cleanly */
 .site-eqlive .seismic-video-panel {
     display: flex;
     flex-direction: column;
@@ -93,17 +93,16 @@
     justify-content: center;
     width: 100%;
     height: 100%;
-    background: #000;
+    background: #ffffff; /* Matches the chart background so any tiny edge blends in */
     overflow: hidden;
     aspect-ratio: auto;
 }
 
 .site-eqlive .seismic-video-panel #seismic-video {
-    width: auto !important;
+    width: 100% !important;
     height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    aspect-ratio: 16 / 9 !important;
-    transform: none !important;
+    transform: scale(1.02) !important; /* Tweak between 1.00 and 1.15 to fine-tune */
+    transform-origin: center center !important;
     position: static !important;
 }
+
