@@ -97,18 +97,20 @@
     justify-content: center;
     width: 100%;
     height: 100%;
-    background: #ffffff;
-    overflow: hidden;
+    background: #ffffff !important;
+    overflow: hidden !important;
 }
 
 .site-eqlive .seismic-video-panel #seismic-video {
     width: 100% !important;
     height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    transform: none !important;
+    max-width: none !important;
+    max-height: none !important;
+    transform: scale(1.06) !important; /* Pushes the black sidebars off-screen */
+    transform-origin: center center !important;
     position: static !important;
 }
+
 
 /* Make Instagram footer callout orange */
 .site-eqlive .screen-footer,
