@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" class="site-eqlive">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111d">
+    <meta name="description" content="South Bay earthquake livestream with live seismic data, recent USGS earthquakes, and rotating coastal cameras.">
+    <title>Mason's Weather | South Bay Earthquake Live</title>
+    <link rel="icon" type="image/png" href="/images/Mason's Weather Logo.png">
+    <link rel="stylesheet" href="/site.css" onerror="if(location.protocol==='file:'){this.onerror=null;this.href='site.css';}">
+    <link rel="stylesheet" href="/livestream.css" onerror="if(location.protocol==='file:'){this.onerror=null;this.href='livestream.css';}">
+    <link rel="stylesheet" href="/eqlive.css" onerror="if(location.protocol==='file:'){this.onerror=null;this.href='eqlive.css';}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/eqlive.js" defer onerror="if(location.protocol==='file:'){this.onerror=null;this.src='eqlive.js';}"></script>
+</head>
+<body class="site-livestream site-eqlive">
+    <header class="live-header">
+        <a class="live-brand" href="/">
+            <img src="/images/Mason's Weather Logo.png" alt="" width="44" height="44" onerror="if(location.protocol==='file:'){this.onerror=null;this.src='images/Mason%27s%20Weather%20Logo.png';}">
+            <span><strong>MASONSWEATHER.COM</strong><small>SOUTH BAY · EARTHQUAKE LIVE</small></span>
+        </a>
+        <div class="live-header-actions">
+            <span class="live-status"><i aria-hidden="true"></i> LIVE DATA</span>
+            <time id="wall-clock-local">--:--:-- PT</time>
+            <span class="utc-clock" id="wall-clock-utc">--:--:-- UTC</span>
+            <span class="refresh-cadence">USGS · AUTO 60 SEC</span>
+            <button id="theme-toggle" class="control-button" type="button" aria-label="Switch to light mode" aria-pressed="false">LIGHT</button>
+            <button id="refresh-all" class="control-button control-button-accent" type="button">REFRESH</button>
+        </div>
+    </header>
+
+    <main class="live-main">
+        <div class="screen-grid">
+            <section class="panel quake-map-panel" aria-labelledby="map-heading">
+                <div class="section-heading map-heading">
+                    <div>
+                        <p class="eyebrow">USGS · SOUTHERN CALIFORNIA + REGION</p>
+                        <h1 id="map-heading">South Bay earthquake map</h1>
+                    </div>
+                    <span class="map-updating">LIVE CATALOG</span>
+                </div>
+                <div id="quake-map" class="quake-map" role="application" aria-label="Map of recent earthquakes around the South Bay, colored by magnitude"></div>
+                <div class="map-legend" aria-label="Map magnitude legend">
+                    <span><i class="legend-dot legend-station"></i>SOUTH BAY</span>
+                    <span><i class="legend-dot legend-minor"></i>M 2–2.9</span>
+                    <span><i class="legend-dot legend-light"></i>M 3–3.9</span>
+                    <span><i class="legend-dot legend-moderate"></i>M 4–4.9</span>
+                    <span><i class="legend-dot legend-strong"></i>M 5+</span>
+                </div>
+            </section>
+
+            <section class="panel seismic-panel" aria-labelledby="seismic-heading">
+                <div class="section-heading seismic-heading">
+                    <div>
+                        <p class="eyebrow">USGS · PAST 7 DAYS</p>
+                        <h2 id="seismic-heading">Recent seismicity</h2>
+                    </div>
+                    <span id="quake-count" class="event-count">-- EVENTS</span>
+                </div>
+                <div class="seismic-controls">
+                    <label>RADIUS
+                        <select id="quake-radius" aria-label="Earthquake search radius">
+                            <option value="100">100 mi</option>
+                            <option value="250" selected>250 mi</option>
+                            <option value="400">400 mi</option>
+                        </select>
+                    </label>
+                    <label>MIN MAG
+                        <select id="quake-min-magnitude" aria-label="Minimum earthquake magnitude">
+                            <option value="0">M 0.0+</option>
+                            <option value="1">M 1.0+</option>
+                            <option value="2" selected>M 2.0+</option>
+                            <option value="3">M 3.0+</option>
+                            <option value="4">M 4.0+</option>
+                        </select>
+                    </label>
+                    <span class="catalog-period">AUTO · 60 SEC</span>
+                </div>
+                <div class="event-table-wrap">
+                    <table class="event-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">MAG</th>
+                                <th scope="col">LOCAL / UTC</th>
+                                <th scope="col">LAT / LON</th>
+                                <th scope="col">DEPTH</th>
+                                <th scope="col">EPICENTER</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quake-list">
+                            <tr><td colspan="5" class="event-empty">Loading USGS catalog…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p id="quake-status" class="panel-status-text" role="status" aria-live="polite">Contacting the USGS earthquake catalog…</p>
+            </section>
+
+            <article class="panel camera-panel" aria-labelledby="camera-heading">
+                <div class="section-heading video-heading">
+                    <div>
+                        <p class="eyebrow">LIVE CAMERAS · SOUTH BAY</p>
+                        <h2 id="camera-heading">South Bay coast</h2>
+                    </div>
+                    <button id="camera-next" class="control-button camera-next" type="button" aria-label="Show the next South Bay camera">NEXT CAM ↻</button>
+                </div>
+                <div class="camera-source-row">
+                    <span id="camera-source-name" aria-live="polite">Loading camera…</span>
+                    <a id="camera-source-link" class="stream-link" href="https://www.luvinlife.me/Beach_Cam_files/widget1_markup.html" target="_blank" rel="noopener noreferrer">OPEN SOURCE ↗</a>
+                </div>
+                <div class="video-frame">
+                    <iframe
+                        id="rotating-camera"
+                        src="about:blank"
+                        title="Rotating South Bay live camera"
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen
+                        loading="eager"></iframe>
+                </div>
+                <p id="camera-status" class="camera-status" role="status" aria-live="polite">CAMERAS AUTO-SWAP EVERY 45 SEC</p>
+            </article>
+
+            <article class="panel seismic-video-panel" aria-labelledby="stream-heading">
+                <div class="section-heading video-heading">
+                    <div>
+                        <p class="eyebrow">LIVE SEISMIC DATA</p>
+                        <h2 id="stream-heading">Regional Seismic Monitor</h2>
+                    </div>
+                    <a class="stream-link" href="https://www.youtube.com/live/Fsa-swMaGhQ?si=_3cD5Xw8VDV5IwMT" target="_blank" rel="noopener noreferrer">OPEN FEED ↗</a>
+                </div>
+                <div class="video-frame">
+                    <iframe
+                        id="seismic-video"
+                        src="https://www.youtube-nocookie.com/embed/Fsa-swMaGhQ?autoplay=1&amp;mute=1&amp;playsinline=1&amp;rel=0"
+                        title="Regional seismic monitor live stream"
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        referrerpolicy="origin"
+                        allowfullscreen
+                        loading="eager"></iframe>
+                </div>
+            </article>
+
+            <footer class="screen-footer">
+                <span>FOLLOW US ON INSTAGRAM @MASONSWEATHERCA</span>
+                <span>© 2026 Mason Ramirez · MASONSWEATHER.COM</span>
+            </footer>
+        </div>
+    </main>
+</body>
+</html>

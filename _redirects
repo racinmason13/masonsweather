@@ -24,3 +24,5 @@
 /earthquakes/ /earthquakes.html 200
 /livestream /livestream/ 301
 /livestream/ /livestream.html 200
+/eqlive /eqlive/ 301
+/eqlive/ /eqlive.html 200

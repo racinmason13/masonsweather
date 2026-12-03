@@ -14,6 +14,11 @@ const files = new Map([
     ['/livestream.html', 'livestream.html'],
     ['/livestream.css', 'livestream.css'],
     ['/livestream.js', 'livestream.js'],
+    ['/eqlive', 'eqlive.html'],
+    ['/eqlive/', 'eqlive.html'],
+    ['/eqlive.html', 'eqlive.html'],
+    ['/eqlive.css', 'eqlive.css'],
+    ['/eqlive.js', 'eqlive.js'],
     ['/site.css', 'site.css'],
     ["/images/Mason's Weather Logo.png", path.join('images', "Mason's Weather Logo.png")]
 ]);

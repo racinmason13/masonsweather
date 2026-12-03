@@ -1,0 +1,81 @@
+.site-eqlive .screen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1.08fr) minmax(0, 1fr) 17px;
+}
+
+.site-eqlive .quake-map-panel { grid-column: 1; grid-row: 1; }
+.site-eqlive .seismic-panel { grid-column: 2; grid-row: 1; }
+.site-eqlive .camera-panel { grid-column: 1; grid-row: 2; }
+.site-eqlive .seismic-video-panel { grid-column: 2; grid-row: 2; }
+.site-eqlive .screen-footer { grid-row: 3; }
+
+.site-eqlive .camera-panel .video-frame {
+    flex: 1 1 auto;
+    width: 100%;
+    aspect-ratio: auto;
+}
+
+.camera-source-row {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 23px;
+    padding-top: 5px;
+}
+
+.camera-source-row span, .camera-status {
+    overflow: hidden;
+    color: #81909b;
+    font: 700 .56rem Consolas, "Courier New", monospace;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.camera-next { flex: 0 0 auto; min-height: 26px; padding: 0 7px; font-size: .53rem; }
+.camera-status { flex: 0 0 auto; min-height: 14px; margin: 5px 0 0; }
+.camera-status[data-state="error"] { color: #ff9a91; }
+
+@media (max-width: 1050px) {
+    .site-eqlive .screen-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) 17px;
+    }
+
+    .site-eqlive .quake-map-panel { grid-column: 1; grid-row: 1; }
+    .site-eqlive .seismic-panel { grid-column: 2; grid-row: 1; }
+    .site-eqlive .camera-panel { grid-column: 1; grid-row: 2; }
+    .site-eqlive .seismic-video-panel { grid-column: 2; grid-row: 2; }
+    .site-eqlive .screen-footer { grid-row: 3; }
+}
+
+@media (max-width: 700px) {
+    html.site-eqlive, body.site-eqlive {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .site-eqlive .live-main { height: auto; min-height: calc(100vh - 88px); }
+    .site-eqlive .screen-grid {
+        height: auto;
+        min-height: calc(100vh - 103px);
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(4, minmax(250px, 42vh)) 17px;
+    }
+
+    .site-eqlive .quake-map-panel { grid-column: 1; grid-row: 1; }
+    .site-eqlive .seismic-panel { grid-column: 1; grid-row: 2; }
+    .site-eqlive .camera-panel { grid-column: 1; grid-row: 3; }
+    .site-eqlive .seismic-video-panel { grid-column: 1; grid-row: 4; }
+    .site-eqlive .screen-footer { grid-column: 1; grid-row: 5; }
+    .site-eqlive .camera-next { min-height: 22px; padding: 0 5px; font-size: .43rem; }
+    .camera-source-row { min-height: 19px; }
+    .camera-source-row span, .camera-status { font-size: .45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-eqlive .live-status i { animation: none; }
+}
