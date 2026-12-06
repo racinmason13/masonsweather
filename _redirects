@@ -26,3 +26,5 @@
 /livestream/ /livestream.html 200
 /eqlive /eqlive/ 301
 /eqlive/ /eqlive.html 200
+/krueger /krueger/ 301
+/krueger/ /krueger.html 200

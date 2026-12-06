@@ -235,7 +235,7 @@
     }
 
     function initialize() {
-        let savedTheme = 'light';
+        let savedTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
         try {
             const storedTheme = localStorage.getItem(themeStorageKey);
             if (storedTheme === 'light' || storedTheme === 'dark') savedTheme = storedTheme;
